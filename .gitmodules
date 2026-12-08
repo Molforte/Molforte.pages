@@ -1,3 +1,4 @@
 [submodule "articles"]
 	path = articles
 	url = https://github.com/Molforte/molforte.Articles
+	branch = main

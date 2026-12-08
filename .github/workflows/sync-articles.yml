@@ -1,8 +1,17 @@
 name: Sync articles submodule
 
-# 内容库（Molforte/molforte.Articles）更新后，自动把 submodule 指针移到最新并重建站点。
+# 内容库（Molforte/molforte.Articles）更新后，自动把 submodule 指针移到最新并触发站点重建。
 # 每 30 分钟检查一次；也可以在 Actions 页面手动 Run workflow。
 # 注：用的是仓库自带的 GITHUB_TOKEN，不需要额外 PAT（只读内容库 + 写本仓库）。
+#
+# 相比上一版改了三处：
+#   1. 不再用 `git submodule update --remote --merge`。--remote 的分支解析依赖
+#      origin/HEAD（.gitmodules 里没写 branch），--merge 在 detached HEAD 上语义
+#      模糊，两者叠加失败时只给一个 exit 128，看不到真正原因。
+#      现在改成显式 fetch origin main + checkout --detach FETCH_HEAD，行为完全确定。
+#   2. 判断「有没有变化」改成比较 SHA，不再依赖工作区 diff 的状态。
+#   3. 加了 fetch-depth: 0、safe.directory 和 concurrency，避免浅克隆、属主检查
+#      和两次 cron 撞车带来的偶发失败。
 on:
   schedule:
     - cron: '*/30 * * * *'
@@ -10,31 +19,68 @@ on:
 
 permissions:
   contents: write
-  actions: write
+
+# 同一时间只允许一个同步任务，避免两次 cron 撞车后 push 被拒。
+concurrency:
+  group: sync-articles-submodule
+  cancel-in-progress: false
 
 jobs:
   sync:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
+
     steps:
-      - uses: actions/checkout@v4
+      - name: 检出本站仓库（含 submodule）
+        uses: actions/checkout@v4
         with:
           submodules: true
+          fetch-depth: 0
+          persist-credentials: true
           token: ${{ secrets.GITHUB_TOKEN }}
-      - name: 把内容库拉到最新
+
+      - name: 把内容库同步到上游 main
+        id: sync
+        shell: bash
         run: |
-          git submodule update --remote --merge articles
-          if git diff --quiet -- articles; then
+          set -euo pipefail
+          git config --global --add safe.directory "$PWD"
+
+          echo "=== 同步前 ==="
+          git submodule status
+
+          before=$(git -C articles rev-parse HEAD)
+
+          echo "=== 拉取上游 main ==="
+          git -C articles remote -v
+          git -C articles fetch --no-tags origin main
+          after=$(git -C articles rev-parse FETCH_HEAD)
+
+          echo "before = $before"
+          echo "after  = $after"
+
+          if [ "$before" = "$after" ]; then
             echo "内容库没有新提交，跳过"
             echo "changed=false" >> "$GITHUB_OUTPUT"
-          else
-            echo "changed=true" >> "$GITHUB_OUTPUT"
+            exit 0
           fi
-        id: sync
+
+          git -C articles checkout --force --detach "$after"
+          git -C articles log --oneline -1
+
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+          echo "short=${after:0:7}" >> "$GITHUB_OUTPUT"
+
       - name: 提交指针（会顺带触发部署工作流）
         if: steps.sync.outputs.changed == 'true'
+        shell: bash
         run: |
+          set -euo pipefail
           git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
           git add articles
-          git commit -m "chore(content): 自动同步 submodule 指针到 $(git -C articles rev-parse --short HEAD)"
+          git status --short
+
+          git commit -m "chore(content): 同步内容库指针到 ${{ steps.sync.outputs.short }}"
           git push
