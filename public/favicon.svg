@@ -1,12 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
   <defs>
-    <linearGradient id="g" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#35A3FF"/>
-      <stop offset="1" stop-color="#0071E3"/>
+    <linearGradient id="orbit" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#d6c5ff"/>
+      <stop offset="1" stop-color="#8974e4"/>
     </linearGradient>
   </defs>
-  <rect x="1" y="1" width="62" height="62" rx="14" fill="url(#g)"/>
-  <text x="32" y="47" font-size="42" text-anchor="middle"
-        font-family="-apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif"
-        font-weight="600" fill="#FFFFFF">札</text>
+  <rect width="64" height="64" rx="15" fill="#231e39"/>
+  <g transform="rotate(-28 32 32)">
+    <ellipse cx="32" cy="32" rx="24" ry="14" fill="none" stroke="url(#orbit)" stroke-width="9"/>
+    <rect x="7" y="33" width="15" height="15" rx="2" fill="#ff914f" stroke="#231e39" stroke-width="3" transform="rotate(-15 14 40)"/>
+  </g>
 </svg>
