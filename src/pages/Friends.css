@@ -1,0 +1,53 @@
+.friends section {
+  padding: 0;
+}
+.friends section + section {
+  margin-top: 56px;
+}
+.friends .friend-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 310px), 1fr));
+  gap: 16px;
+}
+.friend-list a {
+  display: flex;
+  align-items: center;
+  gap: clamp(10px, 1.5vw, 20px);
+  padding: 24px 18px;
+  border-radius: 14px;
+  background: linear-gradient(115deg, var(--wash), var(--tint));
+  text-decoration: none;
+  overflow-wrap: anywhere;
+  transition: box-shadow 0.2s;
+}
+.friend-list svg {
+  width: clamp(62px, 7vw, 86px);
+  flex: none;
+}
+.friend-list strong {
+  font:
+    normal 22px Georgia,
+    SimSun,
+    serif;
+}
+.friend-list small {
+  display: block;
+  margin-top: 6px;
+}
+.friend-list i {
+  margin-left: auto;
+  align-self: flex-start;
+  color: var(--deep);
+  font-style: normal;
+}
+.friend-list a:is(:hover, :focus-visible) {
+  box-shadow: inset 0 0 0 1px var(--paper);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .friend-list rect {
+    transition: translate 0.24s;
+  }
+  .friend-list a:is(:hover, :focus-visible) rect:nth-child(7) {
+    translate: 0 -7px;
+  }
+}

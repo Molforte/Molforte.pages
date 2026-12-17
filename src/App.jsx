@@ -7,7 +7,7 @@ import Archive from './pages/Archive.jsx'
 import Volume from './pages/Volume.jsx'
 import Note from './pages/Note.jsx'
 import Fragment from './pages/Fragment.jsx'
-import StaticPage from './pages/StaticPage.jsx'
+import Friends from './pages/Friends.jsx'
 import NotFound from './pages/NotFound.jsx'
 import Footer from './components/Footer.jsx'
 import BottomDock from './components/BottomDock.jsx'
@@ -50,7 +50,7 @@ function useInternalLinks() {
 export default function App() {
   const { pathname } = useLocation()
   const reading = pathname.replace(/\/$/,'') === '/reading-preview' || pathname.startsWith('/post/') || /^\/notes\/[^/]+\/[^/]+/.test(pathname)
-  const showDock = SHOW_BOTTOM_DOCK && !reading && !['/', '/archive'].includes(pathname.replace(/\/$/,'') || '/')
+  const showDock = SHOW_BOTTOM_DOCK && !reading && !['/', '/archive', '/friends'].includes(pathname.replace(/\/$/,'') || '/')
   useInternalLinks()
   return (
     <>
@@ -66,7 +66,7 @@ export default function App() {
               <Route path="/notes/:volume" element={<Volume />} />
               <Route path="/notes/:volume/:note" element={<Note />} />
               <Route path="/fragment/:slug" element={<Fragment />} />
-              <Route path="/friends" element={<StaticPage slug="friends" />} />
+              <Route path="/friends" element={<Friends />} />
               <Route path="/post/:slug" element={<Post />} />
               <Route path="*" element={<NotFound />} />
             </Routes>
