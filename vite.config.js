@@ -1,3 +1,4 @@
+import {publishRoutes} from './scripts/routes.mjs'
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import { copyFileSync, existsSync, readdirSync, readFileSync, mkdirSync, statSync } from 'node:fs'
@@ -126,6 +127,9 @@ function contentIndex() {
 
   return {
     name: 'content-index',
+    writeBundle(options) {
+      if (options.dir === join(process.cwd(),'dist')) publishRoutes(options.dir,resolveBase(),build())
+    },
     resolveId: (id) => (id === virtualId ? resolvedId : null),
     load: (id) =>
       id === resolvedId ? `export const contentIndex = ${JSON.stringify(build())}\n` : null,
@@ -202,7 +206,7 @@ function resolveBase() {
 }
 
 export default defineConfig(({ command }) => {
-  const base = command === 'build' ? resolveBase() : '/'
+  const base = command === 'build' || process.env.npm_lifecycle_event === 'preview' ? resolveBase() : '/'
   if (command === 'build') console.log(`[gh-pages] base = ${base}`)
 
   return {
@@ -212,21 +216,7 @@ export default defineConfig(({ command }) => {
       react(),
       materializeImages(),
       contentIndex(),
-      {
-        // GitHub Pages 本身不支持 SPA 路由回退。
-        // 构建后把 index.html 复制为 404.html：刷新 /post/xxx 时
-        // GitHub 会返回这个文件，React Router 随即接管并渲染正确页面。
-        name: 'gh-pages-spa-fallback',
-        apply: 'build',
-        closeBundle() {
-          const from = 'dist/index.html'
-          const to = 'dist/404.html'
-          if (existsSync(from)) {
-            copyFileSync(from, to)
-            console.log('[gh-pages] 已生成 dist/404.html（SPA 路由回退）')
-          }
-        },
-      },
+
     ],
   }
 })

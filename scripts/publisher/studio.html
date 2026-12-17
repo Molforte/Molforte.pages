@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="zh">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width, initial-scale=1"
+  /><title>Molforte Studio</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #f7f6fc;
+      color: #312942;
+      font: 15px/1.7 system-ui;
+    }
+    header,
+    main,
+    footer {
+      width: min(94%, 1450px);
+      margin: auto;
+    }
+    header,
+    footer {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      padding: 22px 0;
+    }
+    h1 {
+      font: italic 30px Georgia;
+      margin: 0 auto 0 0;
+    }
+    h1 span {
+      color: #a3472c;
+    }
+    button,
+    .pick {
+      font: inherit;
+      border: 0;
+      padding: 8px 16px;
+      background: #ece8fa;
+      color: #503b81;
+      border-radius: 9px;
+      cursor: pointer;
+    }
+    button:hover,
+    .pick:hover {
+      background: #dfd6f8;
+    }
+    #save {
+      background: #594183;
+      color: white;
+    }
+    main {
+      display: grid;
+      grid-template-columns: 24% 38% 38%;
+      background: white;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid #e5e0f0;
+    }
+    section {
+      min-width: 0;
+      border-right: 1px solid #eeeaf5;
+    }
+    h2 {
+      margin: 0;
+      padding: 16px 20px;
+      font-size: 14px;
+      border-bottom: 1px solid #eeeaf5;
+    }
+    pre,
+    iframe,
+    aside {
+      width: 100%;
+      height: 65vh;
+      margin: 0;
+      border: 0;
+      display: block;
+      overflow: auto;
+    }
+    pre {
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      font:
+        14px/1.8 Consolas,
+        monospace;
+      padding: 18px;
+    }
+    aside {
+      padding: 10px;
+    }
+    aside div {
+      display: flex;
+      align-items: center;
+      border-radius: 8px;
+    }
+    aside button {
+      text-align: left;
+      flex: 1;
+      background: none;
+      overflow-wrap: anywhere;
+      padding: 10px;
+    }
+    aside small {
+      display: block;
+      color: #8b4229;
+    }
+    input {
+      accent-color: #594183;
+    }
+    #status {
+      color: #704137;
+      overflow-wrap: anywhere;
+    }
+    .active {
+      background: #f0ebfb;
+      box-shadow: inset 3px 0 #ee884c;
+    }
+    footer {
+      padding-top: 14px;
+    }
+    @media (max-width: 800px) {
+      main {
+        display: block;
+      }
+      aside,
+      pre,
+      iframe {
+        height: 35vh;
+      }
+    }
+  </style>
+  <header>
+    <h1>Molforte <span>Studio</span></h1>
+    <button id="demo">示例库</button
+    ><label class="pick"
+      >打开笔记库<input hidden type="file" webkitdirectory multiple id="vault" /></label
+    ><button id="save">导出所选</button>
+  </header>
+  <main>
+    <section>
+      <h2 id="count">笔记</h2>
+      <aside></aside>
+    </section>
+    <section>
+      <h2>Markdown · 导出结果</h2>
+      <pre></pre>
+    </section>
+    <section>
+      <h2>阅读预览</h2>
+      <iframe title="阅读预览" sandbox=""></iframe>
+    </section>
+  </main>
+  <footer><span id="status" role="status"></span></footer>
+  <script>
+    /*bundle*/
+  </script>
+</html>

@@ -62,26 +62,58 @@ export function renderMarkdown(md, options = {}) {
   s = s.replace(/\uE000(\d+)\uE000/g, (m, i) => kept[+i])
   // 两处渲染后处理（都在 MarkdownBody 里接管事件，见那个组件）：
   //   · 表格套一层横向滑轨（不要把 display:block 加在表格上，会丢列宽）；
-  //   · 代码块包一层：右上角那颗按钮的文案就是代码语言（```c → 「c」），
-  //     没写语言的退回「Copy」（站里可见标签都用英文：Home / Archive / More…）。
-  //   行号由 MarkdownBody 按真实行数插进去（在那儿数最准），插在卡片**外面**。
-  return marked
-    .parse(s)
+  const rendered = marked.parse(s)
+  // Exported notes use GitHub-relative links. Resolve them only in article pages.
+  const html =
+    vol === 'articles'
+      ? rendered.replace(
+          /<a href="\.\/([\p{L}\p{N}_-]+)\.md"/gu,
+          (_, slug) => '<a href="' + base + 'post/' + slug + '"',
+        )
+      : rendered
+  return html
+    .replace(
+      /(src|href)="\.\/(img|files)\/([\p{L}\p{N}_-]+\.[a-z0-9]+)(#[^"]*)?"/gu,
+      (all, attr, dir, file, hash = '') =>
+        vol === 'articles'
+          ? attr +
+            '="' +
+            base +
+            (dir === 'img' ? 'images' : 'files') +
+            '/articles/' +
+            file +
+            hash +
+            '"' +
+            (attr === 'href' ? ' target="_blank" rel="noopener"' : '')
+          : all,
+    )
     .replace(/<table>/g, '<div class="rail-scroll"><table>')
     .replace(/<\/table>/g, '</table></div>')
     .replace(/<pre><code(?: class="language-([^"]+)")?>/g, (m, lang) => {
       const cls = lang ? ` class="language-${esc(lang)}"` : ''
-      const tag = lang ? esc(lang) : 'Copy'
+      const tag = lang ? esc(lang) : ''
       return (
         `<div class="code-block">` +
-        `<button type="button" class="code-copy" aria-label="Copy code" title="Copy code">${tag}</button>` +
+        '<span class="source-bar"><button class="fold-code" type="button" aria-expanded="true">' +
+        (tag || '代码') +
+        '</button>' +
+        copyButton('复制代码') +
+        '</span>' +
         `<pre><code${cls}>`
       )
     })
     .replace(/<\/pre>/g, '</pre></div>')
 }
 
-const mathSpan = (tex, display) =>
-  `<span class="math-tex" data-display="${display ? 1 : 0}" data-tex="${encodeURIComponent(
+function copyButton(label) {
+  return `<button type="button" class="code-copy" title="${label}" aria-label="${label}" aria-live="polite" data-label="${label}"></button>`
+}
+
+function mathSpan(tex, display) {
+  const span = `<span class="math-tex" data-display="${display ? 1 : 0}" data-tex="${encodeURIComponent(
     tex.trim(),
   )}"></span>`
+  return display
+    ? '<span class="formula-sheet">' + copyButton('复制 LaTeX') + span + '</span>'
+    : span
+}

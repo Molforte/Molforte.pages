@@ -72,7 +72,11 @@ export default function WhoamiTabs({ html, label = 'Whoami' }) {
               <span className="wtabs__name">
                 <span className="wtabs__notch wtabs__notch--pre" aria-hidden="true" />
                 <span className="wtabs__notch wtabs__notch--pos" aria-hidden="true" />
-                <span className="wtabs__label">{s.title}</span>
+                <span className="wtabs__label">
+                  {{ 'ABOUT ME': '关于我', 'ABOUT SITE': '本站', REFERENCE: '致谢与引用' }[
+                    s.title
+                  ] || s.title}
+                </span>
               </span>
             </button>
           )
@@ -82,7 +86,7 @@ export default function WhoamiTabs({ html, label = 'Whoami' }) {
       {/* 三块面板叠在同一个网格格里（见 .wtabs__panels）：容器高度 = 最高的那块，
           切页签时卡片不跳。非活动的用 visibility 藏——它既能从无障碍树里消失、
           里面的链接也拿不到焦点，同时**仍然占位**（display:none / hidden 会塌掉高度）。 */}
-      <div className="wtabs__panels">
+      <div className="wtabs__panels" key={active}>
         {sections.map((s, i) => (
           <div
             key={s.id}

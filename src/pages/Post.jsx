@@ -65,8 +65,8 @@ export default function Post() {
 
   return (
     <article className="post">
-      <Link className="post__back" to="/">
-        全部文章
+      <Link className="post__back" to="/archive">
+        归档
       </Link>
 
       <header>

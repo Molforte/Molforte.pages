@@ -1,3 +1,4 @@
+import Sample from './pages/Sample'
 import { useEffect } from 'react'
 import { Routes, Route, useLocation, useNavigate } from 'react-router-dom'
 import Home from './pages/Home.jsx'
@@ -48,15 +49,18 @@ function useInternalLinks() {
 
 export default function App() {
   const { pathname } = useLocation()
+  const reading = pathname.replace(/\/$/,'') === '/reading-preview' || pathname.startsWith('/post/') || /^\/notes\/[^/]+\/[^/]+/.test(pathname)
+  const showDock = SHOW_BOTTOM_DOCK && !reading && !['/', '/archive'].includes(pathname.replace(/\/$/,'') || '/')
   useInternalLinks()
   return (
     <>
-      <div className={`site-frame${SHOW_BOTTOM_DOCK ? '' : ' site-frame--no-dock'}`}>
+      <div className={`site-frame${showDock ? '' : ' site-frame--no-dock'}`}>
         <main className="site-main">
           <ScrollToTop />
           {/* key = 路径：每次路由切换重放一次入场动效 */}
           <div className="page-enter" key={pathname}>
             <Routes>
+              <Route path="/reading-preview" element={<Sample />} />
               <Route path="/" element={<Home />} />
               <Route path="/archive" element={<Archive />} />
               <Route path="/notes/:volume" element={<Volume />} />
@@ -70,7 +74,7 @@ export default function App() {
         </main>
         <Footer />
       </div>
-      {SHOW_BOTTOM_DOCK && <BottomDock />}
+      {showDock && <BottomDock />}
     </>
   )
 }

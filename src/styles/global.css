@@ -122,30 +122,30 @@
   color-scheme: light;
 }
 
-/* ---------- 深色模式（html[data-theme='dark']）：Apple 黑 ---------- */
+/* ---------- 深色模式（html[data-theme='dark']）：暮紫 ---------- */
 :root[data-theme='dark'] {
   color-scheme: dark;
-  --bg: #000000;
-  --bg-soft: #1d1d1f;
-  --text: #f5f5f7;
-  --text-2: #a1a1a6;
-  --text-3: #86868b;
-  --hairline: rgba(255, 255, 255, 0.12);
-  --link: #0a84ff;
-  --link-hover: #409cff;
+  --bg: #191622;
+  --bg-soft: #262133;
+  --text: #f1edf8;
+  --text-2: #c1b9d1;
+  --text-3: #ada3bd;
+  --hairline: #cfb7fc29;
+  --link: #c5adff;
+  --link-hover: #eadcff;
 
-  --selection: rgba(10, 132, 255, 0.35);
-  --accent-hover: rgba(10, 132, 255, 0.18);
+  --selection: #a47ae966;
+  --accent-hover: #b999ed29;
   /* 玻璃材质不在此覆盖（与浅色共用同一份），只覆盖无 backdrop-filter 时的兜底色 */
-  --glass-solid: rgba(28, 28, 30, 0.9);
+  --glass-solid: #2b2439f0;
   --segment-sheen: rgba(255, 255, 255, 0.12);
-  --active-segment: rgba(255, 255, 255, 0.12);
+  --active-segment: #cfb2ff29;
   --tooltip-bg: rgba(255, 255, 255, 0.95);
   --tooltip-text: #1d1d1f;
-  --panel-bg: rgba(28, 28, 30, 0.96);
+  --panel-bg: #251f32fa;
   --panel-shadow: 0 24px 80px rgba(0, 0, 0, 0.7);
-  --backdrop: rgba(0, 0, 0, 0.6);
-  --surface: #1d1d1f;
+  --backdrop: #100c19aa;
+  --surface: #292337;
   --island-shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 8px 24px rgba(0, 0, 0, 0.4);
   --island-shadow-hover: 0 1px 2px rgba(0, 0, 0, 0.5), 0 12px 30px rgba(0, 0, 0, 0.55);
   --chip-bg: rgba(255, 255, 255, 0.08);
@@ -153,9 +153,9 @@
   --rail-thumb: rgba(255, 255, 255, 0.24);
   --rail-thumb-hover: rgba(255, 255, 255, 0.38);
   /* 同上：rgba(255,255,255,.08) 压在 #1d1d1f 上的结果 */
-  --tabbar-bg: #2a2a2c;
-  --row-hover-bg: rgba(255, 255, 255, 0.06);
-  --hl-blue: #6aa5ff;
+  --tabbar-bg: #342c43;
+  --row-hover-bg: #c8aaff14;
+  --hl-blue: #c2acff;
   --tab-bg: rgba(255, 255, 255, 0.07);
   --tab-bg-hover: rgba(255, 255, 255, 0.16);
   --tab-bg-current: rgba(255, 255, 255, 0.22);
@@ -248,7 +248,7 @@ a {
 /* ＝临时＝ 底栏隐藏时（App.jsx 的 SHOW_BOTTOM_DOCK = false）：
    把给它让位的那块高度一起收掉，否则页面底部会留一条 6rem 的空带。 */
 .site-frame--no-dock {
-  padding-bottom: 0;
+  padding-bottom: calc(clamp(36px, 7vh, 72px) + env(safe-area-inset-bottom));
 }
 
 .site-main {
@@ -1850,43 +1850,104 @@ html.has-flying-w.is-w-landed .home-hero__w {
 
 .code-copy {
   position: absolute;
-  top: 0.5rem;
-  right: 0.5rem;
+  top: 2px;
+  right: 2px;
+  width: 36px;
+  height: 36px;
   z-index: 1;
-  padding: 0.18rem 0.6rem;
+  display: grid;
+  place-items: center;
+}
+.code-copy::before, .code-copy::after {
+  content: '';
+  grid-area: 1 / 1;
+  width: 11px;
+  height: 13px;
+  border: 1.5px solid;
+  border-radius: 3px;
+  transform: translate(-2px,-2px);
+}
+.code-copy::after {
+  transform: translate(2px,2px);
+  background: var(--sheet, var(--bg-soft));
+}
+.code-copy[data-status]::after { display:none; }
+.code-copy[data-status]::before {
+  content: '✓';
   border: 0;
-  border-radius: var(--r-xs);
-  /* **常显**，而且用「浮起来的东西」那套材料（--surface + 发丝描边）。
-     一开始是悬停才显形 + --chip-bg 底色，两处都错：代码块底色是 --bg-soft，
-     5% 的灰压在上面等于看不见，用户直接以为没有按钮。 */
-  background: var(--surface);
+  font: 17px/1 sans-serif;
+}
+.code-copy[data-status="failed"]::before { content: '!'; }
+.formula-sheet {
+  position: relative;
+  background: var(--sheet, var(--bg-soft));
+  padding-inline: 38px;
+  border-radius: 10px;
+  display: block;
+  margin: 1.25em 0;
+}
+.source-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font: 13px/1.6 var(--mono);
   color: var(--text-2);
-  box-shadow: 0 0 0 1px var(--hairline);
-  font-family: var(--mono);
-  font-size: 0.78rem;
-  line-height: 1.7;
+  padding: 8px 42px 0 16px;
+  min-height: 28px;
+  background: var(--sheet, var(--bg-soft));
+  border-radius: 10px 10px 0 0;
+}
+.code-block > .source-bar {
+  grid-column: 2;
+  padding: 0 40px 0 0;
+}
+.fold-code {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 16px;
+  width: 100%;
+  border: none;
+  background: transparent;
+  color: inherit;
+  font: inherit;
   cursor: pointer;
-  transition:
-    color 0.16s ease,
-    background-color 0.16s ease;
 }
-
-.code-copy:hover {
-  color: var(--text);
+.fold-code::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border: solid currentColor;
+  border-width: 0 1.5px 1.5px 0;
+  transform: rotate(45deg) translateY(-2px);
 }
-
-/* 复制结果只用**颜色**表示，文字（代码语言）始终不动：
-   成功 → 强调色（字 + 描边一起变），失败 → 变淡。
-   读屏那边靠 aria-label 播报，不依赖视觉。 */
-.code-copy[data-copied='1'] {
+.fold-code[aria-expanded=false]::before { transform: rotate(-45deg); }
+.fold-code:hover { color: var(--link); }
+@media screen {
+  .code-block.is-folded pre { display: none; }
+  .code-block.is-folded .code-nums { visibility: hidden; height: 0; padding: 0; overflow: hidden; }
+  .code-block.is-folded .source-bar { border-radius: 10px; }
+}
+.code-block > .code-nums { grid-column: 1; }
+.post-body .code-block pre,
+article .post-body .formula-sheet .math-tex[data-display='1'] {
+  margin: 0;
+  border-radius: 0 0 10px 10px;
+  background: var(--sheet, var(--bg-soft));
+}
+.code-copy {
+  padding: 5px 10px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+.code-copy:hover, .code-copy:focus-visible {
   color: var(--link);
-  box-shadow: 0 0 0 1px var(--link);
+  background: var(--row-hover-bg);
 }
-
-.code-copy[data-copied='0'] {
-  color: var(--text-3);
-}
-
 /* ============================================================
    点正文图片放大预览（见 src/components/ImageZoom.jsx）
    盖满全屏、挂到 body 上；Esc / 点背景 / 点关闭都能关，
@@ -2741,7 +2802,17 @@ html.has-flying-w.is-w-landed .home-hero__w {
 
 /* 路由切换：整页入场 */
 .page-enter {
-  animation: rise-soft var(--dur-slow) var(--ease-soft) both;
+  animation: page-arrive 0.24s ease-out both;
+}
+@keyframes page-arrive {
+  from {
+    opacity: 0;
+    translate: 0 4px;
+  }
+  to {
+    opacity: 1;
+    translate: none;
+  }
 }
 
 /* 首页卡片不再按加载顺序入场：在折线以下，加载时入场看不见。
@@ -2774,7 +2845,7 @@ html.has-flying-w.is-w-landed .home-hero__w {
 
 .search-panel__item {
   animation: rise-soft 0.3s var(--ease-soft) both;
-  animation-delay: calc(var(--i, 0) * 25ms);
+  animation-delay: min(120ms, calc(var(--i, 0) * 20ms));
 }
 
 /* 主题切换按钮：图标旋入 */
@@ -2805,6 +2876,9 @@ html.has-flying-w.is-w-landed .home-hero__w {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
+    animation-delay: 0s !important;
+    scroll-behavior: auto !important;
   }
 
   /* 滚动进入的元素直接显示，绝不留在隐藏态 */

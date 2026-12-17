@@ -4,7 +4,7 @@
 
 export const SITE = {
   // 主标题（浏览器标题、页脚署名；首页大字改由下面的 welcome 承担）
-  title: '札记',
+  title: 'Molforte',
 
   // 文末印章上的字（建议与标题呼应）
   sealChar: '札',
@@ -33,9 +33,9 @@ export const SITE = {
   // key 决定用哪个图标：bilibili / github / email；href 留空字符串就自动不显示那一项。
   // TODO：把 B 站 UID 和邮箱换成你自己的。
   social: [
-    { key: 'bilibili', label: 'Bilibili', href: 'https://space.bilibili.com/1234567890' },
-    { key: 'github', label: 'GitHub', href: 'https://github.com/Molforte/Molforte.pages' },
-    { key: 'email', label: 'Email', href: 'mailto:molforte@example.com' },
+    { key: 'bilibili', label: 'Bilibili', href: 'https://space.bilibili.com/353561345' },
+    { key: 'github', label: 'GitHub', href: 'https://github.com/Molforte' },
+    { key: 'email', label: 'Email', href: 'mailto:Molforte@outlook.com' },
   ],
 
   // 首页第二屏 · Whoami（「Get Started」往下滑一屏就落在这里）。

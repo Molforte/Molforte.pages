@@ -1,158 +1,256 @@
-import { useEffect } from 'react'
-import { Link } from 'react-router-dom'
-import {
-  posts,
-  fragments,
-  formatDate,
-  groupByProject,
-  countAllChars,
-  volumes,
-  getVolumeIntro,
-} from '../lib/content.js'
-import { SITE } from '../site.js'
-import Reveal from '../components/Reveal.jsx'
+import { library } from '../lib/library'
+import { useEffect, useRef } from 'react'
+import { Link, useSearchParams } from 'react-router-dom'
+import { volumes, formatDate } from '../lib/content'
+import { works } from '../homepage'
+import './Library.css'
 
-/** 去掉 Markdown 语法，给栏目卡片取一段纯文本摘要 */
-function plain(md) {
-  return md
-    .replace(/```[\s\S]*?```/g, ' ')
-    .replace(/!\[[^\]]*\]\([^)]*\)/g, ' ')
-    .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
-    .replace(/\$\$?[^$\n]*\$\$?/g, ' ')
-    .replace(/^\s*#+\s*/gm, '')
-    .replace(/^\s*[-*+]\s+/gm, '')
-    .replace(/[*_`>|]/g, '')
-    .replace(/\s+/g, ' ')
-    .trim()
-}
+const types = { all: '全部', post: '文章', note: '笔记', fragment: '碎片', series: '系列' }
 
-function excerpt(md, n = 84) {
-  const t = plain(md)
-  return t.length > n ? `${t.slice(0, n)}…` : t
-}
-
-export default function Archive() {
-  useEffect(() => {
-    document.title = `归档 · ${SITE.title}`
-  }, [])
-
-  const groups = groupByProject()
-  const noteCount = volumes.reduce((sum, v) => sum + v.notes.length, 0)
-  // 字数 = 文章 + 笔记，口径统一：只算正文（围栏代码块与行内代码不计）
-  const totalChars = countAllChars()
-
+function Current() {
   return (
-    <div className="archive">
-      <section className="archive-hero">
-        <h1 className="archive-hero__title">归档</h1>
-        <p className="archive-hero__desc">一册一个栏目：栏目首页是它的目录，笔记按编号顺序排。</p>
-        <dl className="archive-hero__stats">
-          <div className="archive-stat">
-            <dt>栏目</dt>
-            <dd>{volumes.length}</dd>
+    <svg aria-hidden="true" viewBox="0 0 160 120" preserveAspectRatio="none" fill="none">
+      {Array.from({ length: 19 }, (_, i) => (
+        <path
+          key={i}
+          d={`M-16 ${146-i*2} C75 ${132-i*6} 104 ${-30+i*6} 165 ${12+i*5}`}
+          stroke={i === 7 ? 'var(--orange)' : 'currentColor'}
+          opacity={i === 7 ? 0.85 : 0.38}
+        />
+      ))}
+    </svg>
+  )
+}
+
+function Print({ variant = 0 }) {
+  return (
+    <svg className="print" aria-hidden="true" viewBox="0 0 240 154">
+      {Array.from({ length: 16 }, (_, i) => {
+        const t = (i - 7.5) / 7.5,
+          x = 120 + 71 * t,
+          y = 81 + 14 * Math.sin(3 * t + variant)
+        return (
+          <rect
+            key={i}
+            x={x - 26}
+            y={y - 43 - (i === 7 ? 17 : 0)}
+            width="52"
+            height="86"
+            rx="1"
+            fill={
+              i === 7
+                ? 'var(--orange)'
+                : 'color-mix(in srgb,var(--paper) ' + (15 + i * 5) + '%,var(--deep))'
+            }
+            stroke="var(--wash)"
+            strokeWidth=".65"
+            transform={'rotate(' + (18 * Math.cos(t * 3 + variant) - 13) + ' ' + x + ' ' + y + ')'}
+          />
+        )
+      })}
+    </svg>
+  )
+}
+export function Entries({ items }) {
+  return items.map((item) => (
+    <Link className="record" to={item.to} key={item.to}>
+      <time>{item.date ? formatDate(item.date) : '—'}</time>
+      <strong>{item.title}</strong>
+      <small>{item.volumeTitle || types[item.kind]}</small>
+      <i>↗</i>
+    </Link>
+  ))
+}
+export function Shelf({ list }) {
+  return (
+    <div className="shelf">
+      {list.map((v, i) => (
+        <Link key={v.slug} to={'/notes/' + v.slug}>
+          <Print variant={i + 1} />
+          <div>
+            <small>
+              {v.series} / {v.notes.length} 篇
+            </small>
+            <strong>{v.title} ↗</strong>
           </div>
-          <div className="archive-stat">
-            <dt>笔记</dt>
-            <dd>{noteCount}</dd>
-          </div>
-          {posts.length > 0 && (
-            <div className="archive-stat">
-              <dt>文章</dt>
-              <dd>{posts.length}</dd>
+        </Link>
+      ))}
+    </div>
+  )
+}
+export function IndexContent({ picks, series }) {
+  const [first, ...rest] = library.slice(0, 5)
+  return (
+    <div className="library">
+      <section id="writing" tabIndex={-1}>
+        <h2>
+          最近更新<Link to="/archive">全部归档 ↗</Link>
+        </h2>
+        {first && (
+          <Link className="lead" to={first.to}>
+            <div>
+              <small>
+                {first.date} / {first.volumeTitle || types[first.kind]}
+              </small>
+              <h3>{first.title} ↗</h3>
+              <p>{first.summary}</p>
             </div>
-          )}
-          {fragments.length > 0 && (
-            <div className="archive-stat">
-              <dt>碎片</dt>
-              <dd>{fragments.length}</dd>
-            </div>
-          )}
-          <div className="archive-stat">
-            <dt>字数</dt>
-            <dd>{totalChars.toLocaleString('zh-CN')}</dd>
-          </div>
-        </dl>
+            <Print />
+          </Link>
+        )}
+        <Entries items={rest} />
       </section>
-
-      {volumes.length > 0 && (
-        <section className="columns">
-          {volumes.map((v, index) => (
-            <Reveal as="article" className="column-card" key={v.slug} i={Math.min(index, 6)}>
-              <Link className="column-card__link" to={`/notes/${v.slug}`}>
-                <p className="column-card__series">
-                  {v.series && <span>{v.series}</span>}
-                  <span className="column-card__count">{v.notes.length} 篇</span>
-                </p>
-                <h2 className="column-card__title">{v.title}</h2>
-                <p className="column-card__excerpt">{excerpt(getVolumeIntro(v.slug))}</p>
-                <p className="column-card__foot">
-                  <span>
-                    最后更新 <time dateTime={v.updated}>{formatDate(v.updated)}</time>
-                  </span>
-                </p>
-              </Link>
-            </Reveal>
-          ))}
+      {picks.length > 0 && (
+        <section>
+          <h2>精选文章</h2>
+          <Entries items={picks} />
         </section>
       )}
-
-      {posts.length === 0 && <p className="archive-empty">还没有文章。</p>}
-
-      {groups.length > 0 && (
-        <section className="archive-posts">
-          <h2 className="archive-section-title">文章</h2>
-          {groups.map((group, index) => (
-            <Reveal
-              as="section"
-              className="archive-group-card"
-              key={group.name}
-              i={Math.min(index, 6)}
-            >
-              <header className="archive-group-card__head">
-                <h3 className="archive-group-card__name">{group.name}</h3>
-                <span className="archive-group-card__count">{group.items.length} 篇</span>
-              </header>
-              <ol className="archive-rows">
-                {group.items.map((post) => (
-                  <li className="archive-row" key={post.slug}>
-                    <Link className="archive-row__link" to={`/post/${post.slug}`}>
-                      <span className="archive-row__title">{post.title}</span>
-                      <span className="archive-row__meta">
-                        {post.tags.slice(0, 2).map((tag) => (
-                          <span className="archive-row__tag" key={tag}>
-                            {tag}
-                          </span>
-                        ))}
-                        <span className="archive-row__read">约 {post.minutes} 分钟</span>
-                        <time className="archive-row__date" dateTime={post.date}>
-                          {formatDate(post.date)}
-                        </time>
-                      </span>
-                    </Link>
-                  </li>
-                ))}
-              </ol>
-            </Reveal>
-          ))}
+      {series.length > 0 && (
+        <section id="series">
+          <h2>
+            系列笔记<Link to="/archive?type=series">所有系列 ↗</Link>
+          </h2>
+          <Shelf list={series} />
         </section>
       )}
-
-      {fragments.length > 0 && (
-        <section className="archive-posts">
-          <h2 className="archive-section-title">碎片</h2>
-          <ol className="note-list">
-            {fragments.map((f, index) => (
-              <Reveal as="li" className="note-row" key={f.slug} i={Math.min(index, 8)}>
-                <Link className="note-row__link" to={`/fragment/${f.slug}`}>
-                  <span className="note-row__title">{f.title}</span>
-                  <span className="note-row__date">
-                    <time dateTime={f.date}>{formatDate(f.date)}</time>
-                  </span>
-                </Link>
-              </Reveal>
+      <section id="works">
+        <h2>作品</h2>
+        <Link className="record" to="/reading-preview">
+          <small>交互实验</small><strong>用正弦波拼出方波</strong><small>信号与系统</small><i>↗</i>
+        </Link>
+        {works.map((w) => (
+          <div className="project" key={w.title}>
+            {w.preview && <a href={import.meta.env.BASE_URL + w.preview}>
+              <img loading="lazy" width="150" alt={w.title + '预览'} src={import.meta.env.BASE_URL + w.preview} />
+            </a>}
+            <strong>{w.title}</strong>
+            {w.schematic && <a download href={import.meta.env.BASE_URL + w.schematic}>下载投影</a>}
+            {w.links?.map((l) => (
+              <a key={l.url} href={l.url}>
+                {l.label} ↗
+              </a>
             ))}
-          </ol>
-        </section>
+          </div>
+        ))}
+        <div className="channels">
+          <a href="https://github.com/Molforte?tab=repositories">
+            <Current />
+            <small>GitHub</small>开源项目 ↗
+          </a>
+          <a href="https://space.bilibili.com/353561345">
+            <Current />
+            <small>Bilibili</small>视频作品 ↗
+          </a>
+        </div>
+      </section>
+    </div>
+  )
+}
+export default function Archive() {
+  const search = useRef(null)
+  const [params, set] = useSearchParams()
+  const type = params.get('type') || 'all',
+    q = params.get('q') || ''
+  function update(key, val) {
+    const next = new URLSearchParams(params)
+    if (val) next.set(key, val)
+    else next.delete(key)
+    set(next, { replace: key === 'q' })
+  }
+  const match = (x) =>
+    q
+      .trim()
+      .toLowerCase()
+      .split(/\s+/)
+      .every((w) =>
+        [x.title, x.volumeTitle, x.series, x.summary, x.date, x.tags, x.project]
+          .join(' ')
+          .toLowerCase()
+          .includes(w),
+      )
+  const results = library.filter((x) => (type === 'all' || x.kind === type) && match(x))
+  const list = volumes.filter(match)
+  useEffect(() => {
+    document.title = '归档 · Molforte'
+    function shortcut(e) {
+      if (
+        e.key === '/' &&
+        !e.ctrlKey &&
+        !e.metaKey &&
+        !e.altKey &&
+        !e.target.matches('input,textarea,[contenteditable]')
+      ) {
+        e.preventDefault()
+        search.current.focus()
+      }
+    }
+    window.addEventListener('keydown', shortcut)
+    return () => window.removeEventListener('keydown', shortcut)
+  }, [])
+  return (
+    <div className="folio library catalog">
+      <Link className="homeword" to="/">
+        ← Molforte
+      </Link>
+      <h1>归档</h1>
+      <div className="finder">
+        <div className="query">
+          <svg
+            width="21"
+            height="21"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.7"
+            aria-hidden="true"
+          >
+            <circle cx="10" cy="10" r="7" />
+            <path d="m15 15 6 6" />
+          </svg>
+          <input
+            ref={search}
+            type="search"
+            aria-label="搜索归档"
+            placeholder="搜索标题、标签、摘要或日期"
+            value={q}
+            onChange={(e) => update('q', e.target.value)}
+          />
+          {q ? (
+            <button
+              aria-label="清空搜索"
+              onClick={() => {
+                update('q', '')
+                search.current.focus()
+              }}
+            >
+              ×
+            </button>
+          ) : (
+            <kbd>/</kbd>
+          )}
+        </div>
+        <div className="filters">
+          {Object.entries(types).map(([k, v]) => {
+            const count =
+              k === 'series'
+                ? volumes.length
+                : library.filter((x) => k === 'all' || x.kind === k).length
+            return (
+              count > 0 && (
+                <button key={k} aria-pressed={type === k} onClick={() => update('type', k)}>
+                  {v} <small>{count}</small>
+                </button>
+              )
+            )
+          })}
+        </div>
+      </div>
+      {type === 'series' ? <Shelf list={list} /> : <Entries items={results} />}
+      {!(type === 'series' ? list : results).length && (
+        <p role="status">
+          没有匹配的内容。 <button onClick={() => set({})}>清除筛选</button>
+        </p>
       )}
     </div>
   )

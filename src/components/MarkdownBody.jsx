@@ -1,3 +1,8 @@
+import Sampling from './Sampling'
+import Reader from './Reader'
+import { createPortal } from 'react-dom'
+import Wave from './Wave'
+import { renderDiagrams } from '../lib/diagrams.js'
 import { useEffect, useRef, useState } from 'react'
 import { highlightCodeBlock } from '../lib/highlight.js'
 import { renderMathIn } from '../lib/math.js'
@@ -15,7 +20,10 @@ export default function MarkdownBody({ html, className = 'post-body' }) {
 
   useEffect(() => {
     if (!ref.current) return
-    ref.current.querySelectorAll('pre code').forEach((el) => highlightCodeBlock(el))
+    renderDiagrams(ref.current).catch(console.warn)
+    ref.current
+      .querySelectorAll('pre code:not(.language-mermaid,.language-interactive)')
+      .forEach((el) => highlightCodeBlock(el))
 
     // 代码块左侧的行号：按**真实行数**生成，插在卡片**外面**（页面上是
     // 「行号 | 代码卡片」两列）。行号不参与代码的横向滚动，代码滑走时它留着。
@@ -24,6 +32,11 @@ export default function MarkdownBody({ html, className = 'post-body' }) {
       const pre = block.querySelector('pre')
       if (!pre || block.querySelector('.code-nums')) return
       const lines = pre.textContent.replace(/\n$/, '').split('\n').length
+      const fold = block.querySelector('.fold-code')
+      if (fold) {
+        fold.textContent += ' · ' + lines + ' 行'
+        fold.title = '收起代码'
+      }
       const nums = document.createElement('div')
       nums.className = 'code-nums'
       nums.setAttribute('aria-hidden', 'true') // 读屏不必念一遍行号
@@ -58,24 +71,32 @@ export default function MarkdownBody({ html, className = 'post-body' }) {
   }
 
   const onClick = async (e) => {
+    const fold = e.target.closest('.fold-code')
+    if (fold) {
+      const collapsed = fold.closest('.code-block').classList.toggle('is-folded')
+      fold.setAttribute('aria-expanded', String(!collapsed))
+      fold.title = collapsed ? '展开代码' : '收起代码'
+      return
+    }
     const btn = e.target.closest('.code-copy')
     if (btn && ref.current?.contains(btn)) {
-      const code = btn.parentElement?.querySelector('code')
-      if (!code) return
-      // 末尾那个换行是代码块自带的，复制时去掉，粘出来才干净
-      const ok = await copyText(code.textContent.replace(/\n$/, ''))
-      // **文字不动**（那颗按钮永远显示代码语言），结果只用颜色表示：
-      // data-copied=1 → 强调色，0 → 变淡。读屏那边靠 aria-label 播报。
-      // 文案用英文，和那颗按钮的可见文案（语言 / Copy）一致。
-      btn.dataset.copied = ok ? '1' : '0'
-      btn.setAttribute('aria-label', ok ? 'Copied' : 'Copy failed')
-      btn.title = ok ? 'Copied' : 'Copy failed — select and copy manually'
+      const sheet = btn.closest('.formula-sheet, .code-block')
+      const math = sheet?.querySelector('.math-tex')
+      const text = math ? decodeURIComponent(math.dataset.tex)
+        : sheet?.querySelector('pre code')?.textContent.replace(/\n$/, '')
+      if (text == null) return
+      const ok = await copyText(text)
+      function feedback(label) {
+        btn.title = label
+        btn.setAttribute('aria-label', label)
+      }
+      btn.dataset.status = ok ? 'ok' : 'failed'
+      feedback(ok ? '已复制' : '复制失败')
       clearTimeout(btn._copyTimer)
       btn._copyTimer = setTimeout(() => {
-        btn.dataset.copied = ''
-        btn.setAttribute('aria-label', 'Copy code')
-        btn.title = 'Copy code'
-      }, 1400)
+        delete btn.dataset.status
+        feedback(btn.dataset.label)
+      }, 1500)
       return
     }
 
@@ -87,13 +108,42 @@ export default function MarkdownBody({ html, className = 'post-body' }) {
 
   return (
     <>
+      <Reader body={ref} html={html} />
       <div
         ref={ref}
         className={className}
         onClick={onClick}
         dangerouslySetInnerHTML={{ __html: html }}
       />
+      <Widgets body={ref} html={html} />
       {zoom && <ImageZoom src={zoom.src} alt={zoom.alt} onClose={() => setZoom(null)} />}
     </>
   )
+}
+
+const demos = new Map([
+  ['fourier', {Component: Wave, min:1, max:20}],
+  ['sampling', {Component: Sampling, min:3, max:30}],
+])
+
+function Widgets({ body, html }) {
+  const [slots, setSlots] = useState([])
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => {
+      const hosts = []
+      for (const code of body.current.querySelectorAll('code.language-interactive')) {
+        const match = /^(?:type: +)?([a-z]+)(?:\s+initial: +(\d+))?$/.exec(code.textContent.trim())
+        const demo = match && demos.get(match[1])
+        if (!demo || !code.closest('.code-block')) continue
+        const initial = match[2] ? Number(match[2]) : undefined
+        if (initial < demo.min || initial > demo.max) continue
+        const host = document.createElement('div')
+        code.closest('.code-block').replaceWith(host)
+        hosts.push({host, Component:demo.Component, initial})
+      }
+      setSlots(hosts)
+    })
+    return () => cancelAnimationFrame(frame)
+  }, [body, html])
+  return slots.map(({host,Component,initial},i) => createPortal(<Component initial={initial} />, host, String(i)))
 }

@@ -1,0 +1,761 @@
+.folio {
+  color: var(--blue);
+}
+.air {
+  width: 100vw;
+  margin-inline: calc(50% - 50vw);
+  height: 100svh;
+  min-height: 570px;
+  position: relative;
+  background: radial-gradient(ellipse at center, var(--bg), var(--wash));
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+}
+.air nav {
+  justify-content: center;
+  width: 89%;
+  display: flex;
+  align-items: center;
+  gap: clamp(14px, 2vw, 38px);
+  margin-top: 4.5vh;
+  font:
+    15px Georgia,
+    SimSun,
+    serif;
+}
+
+.air button {
+  font: inherit;
+  cursor: pointer;
+  background: none;
+  border: none;
+  color: inherit;
+  padding: 0;
+}
+.air nav :is(button, a):hover,
+.folio a:hover {
+  color: #a34325;
+}
+
+.flight {
+  position: absolute;
+  top: 43%;
+  transform: translateY(-50%);
+  width: min(86vw, 134svh);
+  text-align: center;
+}
+.flight svg {
+  width: 100%;
+  display: block;
+  stroke: currentColor;
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  fill: none;
+  overflow: visible;
+  touch-action: pan-y;
+  cursor: ew-resize;
+}
+.flight div {
+  position: absolute;
+  top: 100%;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  font:
+    11px Consolas,
+    monospace;
+  letter-spacing: 2px;
+}
+.flight button {
+  width: 32px;
+  height: 32px;
+  font: 19px Arial;
+}
+.flight input {
+  width: 125px;
+  accent-color: var(--blue);
+  height: 3px;
+  cursor: ew-resize;
+}
+
+.folio section {
+  padding: 80px 0 10px;
+  scroll-margin-top: 10px;
+}
+.folio h2 {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font:
+    normal 31px SimSun,
+    serif;
+  margin-bottom: 26px;
+}
+.folio h2 a {
+  font-size: 15px;
+}
+.entry {
+  display: grid;
+  grid-template-columns: 125px 1fr auto;
+  gap: 15px;
+  align-items: center;
+  padding: 22px 0;
+  border-top: 1px solid color-mix(in srgb, currentColor 18%, transparent);
+  transition: padding 0.2s;
+}
+.entry:hover {
+  padding-left: 8px;
+}
+.entry strong {
+  font-size: 18px;
+  font-weight: 500;
+}
+.entry time,
+.entry small {
+  font-size: 13px;
+  opacity: 0.78;
+}
+#about {
+  color: var(--text);
+}
+#about h2 {
+  color: var(--blue);
+}
+#about > :last-child {
+  margin-top: 28px;
+}
+@media (max-width: 720px) {
+  .air nav {
+    font-size: 13px;
+    gap: 12px;
+  }
+
+  .flight {
+    width: 92vw;
+    top: 44%;
+  }
+  .flight div {
+    margin-top: 26px;
+  }
+  .entry {
+    grid-template-columns: 1fr auto;
+    gap: 5px;
+  }
+  .entry strong {
+    grid-column: 1/-1;
+    grid-row: 1;
+  }
+  .entry small {
+    max-width: 48vw;
+  }
+  .folio h2 {
+    font-size: 26px;
+  }
+}
+@media (max-height: 700px) and (min-width: 721px) {
+  .flight {
+    width: 104svh;
+    top: 44%;
+  }
+}
+.folio a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.flight {
+  width: min(76vw, 110svh);
+  top: 43%;
+}
+.flight div {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s;
+}
+.flight div:focus-within {
+  opacity: 1;
+  pointer-events: auto;
+}
+.air nav {
+  gap: clamp(22px, 4vw, 54px);
+}
+
+@media (max-width: 720px) {
+  .flight {
+    width: 86vw;
+  }
+}
+@media (max-height: 620px) {
+  .flight {
+    width: min(80vw, 98svh);
+    top: 40%;
+  }
+}
+.air nav {
+  position: relative;
+  z-index: 3;
+}
+.contact {
+  position: relative;
+}
+.contact summary {
+  cursor: pointer;
+  list-style: none;
+  padding: 10px 0;
+}
+.contact summary::-webkit-details-marker {
+  display: none;
+}
+.contact summary span {
+  display: inline-block;
+  transition: transform 0.2s;
+}
+.contact[open] summary span {
+  transform: rotate(180deg);
+}
+.contact > div {
+  position: absolute;
+  top: 100%;
+  right: -18px;
+  width: 224px;
+  background: var(--wash);
+  border: 1px solid color-mix(in srgb, currentColor 15%, transparent);
+  border-radius: 15px;
+  box-shadow: 0 12px 40px #0b183019;
+  padding: 14px;
+}
+.contact small {
+  display: block;
+  font:
+    11px Consolas,
+    monospace;
+  letter-spacing: 0.16em;
+  opacity: 0.68;
+  padding: 5px 8px;
+}
+.contact a {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 13px 8px;
+  font-size: 15px;
+  border-radius: 8px;
+}
+.contact a:hover,
+.contact a:focus-visible {
+  background: color-mix(in srgb, currentColor 7%, transparent);
+}
+
+.folio {
+  --blue: #312b48;
+  --wash: #f4f2fc;
+  --paper: #b1a1de;
+  --deep: #575a9d;
+  --orange: #ed733b;
+}
+[data-theme='dark'] .folio {
+  --blue: var(--text);
+  --wash: var(--bg-soft);
+  --paper: #b2a1ec;
+  --deep: #7060a8;
+  --orange: #f18446;
+}
+.air {
+  isolation: isolate;
+  overflow: clip;
+  background: linear-gradient(var(--wash) 78%, var(--bg));
+}
+.deck {
+  position: absolute;
+  inset: 0;
+  isolation: isolate;
+  pointer-events: none;
+}
+.sheet {
+  --lift: 0%;
+  position: absolute;
+  left: calc(50% + var(--x));
+  top: calc(47% + var(--y));
+  width: min(16vw, 26svh);
+  height: min(22vw, 33svh);
+  transform: translate(-50%, -50%) rotate(calc(var(--angle) + var(--roll, 0deg)))
+    rotateY(var(--turn, 0deg)) translateY(var(--lift));
+  z-index: var(--depth);
+  border-radius: 1px;
+}
+.deck .sheet {
+  background: color-mix(in srgb, var(--paper) var(--shade), var(--deep));
+  box-shadow:
+    inset 1px 1px #ffffff55,
+    -6px 3px 10px #1724332b;
+}
+.deck::after {
+  content: '';
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  z-index: 70;
+  background: radial-gradient(ellipse 46% 42% at 52% 46%, var(--wash), transparent 100%);
+  opacity: 0.8;
+}
+.deck .sun {
+  --lift: -23%;
+  pointer-events: auto;
+  background: var(--orange);
+  box-shadow: inset 1px 1px #ffdda477;
+}
+.deck .sun::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: inherit;
+  box-shadow: inherit;
+  transition: transform 0.45s;
+}
+.deck .sun:is(:hover, :focus-visible)::after {
+  transform: translateY(-11%);
+}
+.deck .sun:is(:hover, :focus-visible) {
+  filter: brightness(1.15);
+}
+
+.flight {
+  top: 45%;
+  width: min(64vw, 100svh);
+  pointer-events: none;
+  filter: drop-shadow(0 1px 5px var(--wash));
+}
+.flight svg {
+  pointer-events: stroke;
+}
+.air .latest {
+  position: absolute;
+  top: 75%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: 90%;
+  font:
+    16px Georgia,
+    SimSun,
+    serif;
+}
+@media (max-width: 760px) {
+  .flight {
+    width: 83vw;
+  }
+  .deck .sheet {
+    width: 26vw;
+    height: min(36vw, 25svh);
+  }
+  .air .latest {
+    font-size: 14px;
+    top: 73%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .deck .sheet {
+    transition: none;
+  }
+}
+.latest small {
+  font-size: 12px;
+  opacity: 0.68;
+  white-space: nowrap;
+  letter-spacing: 0.1em;
+  padding-right: 13px;
+  border-right: 1px solid currentColor;
+}
+.latest span {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.deck .sheet {
+  width: min(10vw, 14svh);
+  height: min(12vw, 14svh);
+}
+.deck::after {
+  opacity: 0.5;
+}
+.air .flight {
+  width: min(47vw, 78svh);
+}
+@media (max-width: 760px) {
+  .deck .sheet {
+    width: 14vw;
+    height: 20vw;
+  }
+  .air .flight {
+    width: 67vw;
+  }
+}
+
+.opening .sun {
+  z-index: 69;
+  animation: unfold 0.84s cubic-bezier(0.35, 0, 0.24, 1) forwards;
+  transform-origin: center;
+}
+.opening .sun::after {
+  display: none;
+}
+@keyframes unfold {
+  26% {
+    transform: translate(-70%, -43%) rotate(-110deg) scale(1.09);
+  }
+  60% {
+    transform: translate(-32%, 18%) rotate(-20deg) scale(1.68, 1.22);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(-18%, 76%) rotate(0deg) scale(1.95, 1.42);
+    opacity: 0;
+  }
+}
+#writing:focus {
+  outline: none;
+}
+#writing h2:before {
+  content: '';
+  width: 10px;
+  height: 26px;
+  background: var(--orange);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 80%, 0 100%);
+  margin-right: 13px;
+}
+#writing h2 a {
+  margin-left: auto;
+}
+.air .intro {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.intro::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  background: var(--orange);
+  border-radius: 50%;
+}
+.folio dialog {
+  width: min(630px, 92vw);
+  max-height: 78svh;
+  overflow: auto;
+  padding: clamp(20px, 4vw, 44px);
+  border: 0;
+  background: var(--wash);
+  color: var(--text);
+  border-radius: 16px;
+}
+.folio dialog::backdrop {
+  background: #0d19277a;
+  backdrop-filter: blur(7px);
+}
+.folio dialog button.close {
+  font-size: 26px;
+  background: none;
+  color: inherit;
+  border: none;
+  cursor: pointer;
+}
+.folio dialog h2 {
+  font: italic 36px Georgia;
+}
+.folio dialog footer,
+.project {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  flex-wrap: wrap;
+}
+.project {
+  padding: 22px 0;
+  border-top: 1px solid #89909a55;
+}
+.project strong {
+  margin-right: auto;
+}
+body:has(.folio dialog[open]) {
+  overflow: hidden;
+}
+.folio dialog {
+  padding: 0;
+  width: min(660px, 94vw);
+  max-height: 90dvh;
+  overflow: hidden;
+  box-shadow: 0 22px 90px #0004;
+}
+.profile {
+  display: flex;
+  flex-direction: column;
+  height: min(640px, 88dvh);
+  --pad: clamp(18px, 5vw, 42px);
+}
+.profile h2 {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 16px;
+  margin: 0;
+  padding: 22px var(--pad) 15px;
+  color: var(--blue);
+}
+.profile .close {
+  margin-left: auto;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: transparent;
+}
+.profile .close:hover {
+  background: #8882;
+}
+.profile .wtabs {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  border: 0;
+  background: none;
+  border-radius: 0;
+}
+.profile .wtabs__bar {
+  display: flex;
+  gap: 6px;
+  flex: none;
+  background: none;
+  border-bottom: 0;
+  padding: 0 var(--pad);
+  overflow: visible;
+}
+.profile .wtabs__tab,
+.profile .wtabs__name,
+.profile .wtabs__label {
+  all: unset;
+  cursor: pointer;
+  color: inherit;
+  font-size: 15px;
+  white-space: nowrap;
+}
+.profile .wtabs__bar .wtabs__tab {
+  flex: none;
+  padding: 10px 16px;
+  border-radius: 9px;
+  opacity: 0.68;
+}
+.profile .wtabs__tab[aria-selected='true'] {
+  opacity: 1;
+  background: color-mix(in srgb, var(--blue) 10%, transparent);
+  color: var(--blue);
+  font-weight: 600;
+  box-shadow: none;
+}
+.profile .wtabs__tab:focus-visible {
+  outline: 2px solid var(--orange);
+}
+.profile .wtabs__notch,
+.profile .wtabs__panel:not(.is-active) {
+  display: none;
+}
+.profile .wtabs__panels {
+  flex: 1;
+  display: block;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 0;
+  background: none;
+}
+.profile .wtabs__panel.is-active {
+  padding: 20px var(--pad);
+  background: none;
+}
+.profile .wtabs__body {
+  padding: 0;
+  font:
+    16px/1.85 'Segoe UI',
+    'Microsoft YaHei',
+    sans-serif;
+}
+.profile .wtabs__body p {
+  margin: 0 0 1em;
+}
+.profile .wtabs__body li {
+  margin: 0.7em 0;
+}
+.profile footer {
+  flex: none;
+  padding: 10px var(--pad) 16px;
+  font-size: 14px;
+  color: var(--blue);
+}
+.profile footer .social-card {
+  background: none;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+  gap: 6px;
+}
+.profile footer .social-card__item {
+  width: 44px;
+  height: 44px;
+}
+.profile footer > a {
+  margin-left: auto;
+  padding: 10px 0;
+}
+.profile .wtabs__bar {
+  margin-left: 0;
+}
+.profile .wtabs__bar .wtabs__tab {
+  padding: 10px 14px;
+  border-radius: 9px;
+}
+.profile .wtabs__tab:hover {
+  opacity: 1;
+}
+@media (max-width: 480px) {
+  .profile footer {
+    font-size: 12px;
+  }
+  .profile .wtabs__bar .wtabs__tab {
+    flex: 1;
+    text-align: center;
+    padding: 10px 0;
+  }
+  .profile .wtabs__bar {
+    gap: 2px;
+  }
+}
+@media (max-width: 480px) {
+  .profile .wtabs__bar {
+    gap: 2px;
+  }
+  .profile .wtabs__body {
+    font-size: 15px;
+  }
+  .profile h2 {
+    padding-block: 12px;
+  }
+  .profile footer {
+    padding-block: 6px;
+  }
+}
+.profile .post-body.wtabs__body {
+  margin-top: 0;
+}
+.profile .wtabs__tab[aria-selected='true'] :is(.wtabs__name, .wtabs__label) {
+  background: transparent;
+}
+
+.profile .autograph {
+  width: 146px;
+  max-width: 55%;
+  height: auto;
+}
+.profile h2 {
+  flex: none;
+}
+@media (max-height: 470px) {
+  .profile h2 {
+    padding-block: 2px;
+  }
+  .profile .autograph {
+    width: 104px;
+  }
+  .profile footer {
+    padding-block: 0;
+  }
+}
+
+[data-theme='dark'] .air {
+  background: var(--bg);
+}
+[data-theme='dark'] .deck::after {
+  display: none;
+}
+[data-theme='dark'] .deck .sheet:not(.sun) {
+  box-shadow:
+    inset 1px 1px #b2c9df42,
+    -3px 2px 7px #0e131a26;
+}
+[data-theme='dark'] .flight {
+  filter: none;
+}
+[data-theme='dark'] .air nav :is(button, a):hover,
+[data-theme='dark'] .air .latest:hover {
+  color: #ffad80;
+}
+.profile .wtabs__tab,
+.deck .sun {
+  transition:
+    background-color 0.17s,
+    opacity 0.17s,
+    filter 0.17s;
+}
+.folio dialog[open],
+.contact[open] > div {
+  animation: appear 0.19s ease-out;
+}
+@keyframes appear {
+  from {
+    opacity: 0;
+    transform: translateY(5px) scale(0.99);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (max-width: 760px) {
+  .air .latest {
+    top: 76%;
+  }
+}
+.air .flow {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  mask-image:
+    linear-gradient(90deg, black, transparent 45%, transparent 55%, black),
+    linear-gradient(0deg, transparent 4%, #000 25%, #000 74%, transparent 97%);
+  mask-composite: intersect;
+}
+.folio .air {
+  --paper: #a799cb;
+  --deep: #555f9b;
+  --orange: #f07b49;
+  background:
+    radial-gradient(ellipse at 70% 30%, #ebe8f8, transparent 65%),
+    linear-gradient(#f8f6ff 64%, var(--bg));
+}
+[data-theme='dark'] .folio .air {
+  --paper: #b2a1ec;
+  --deep: #323a75;
+  background:
+    radial-gradient(ellipse at 75% 28%, #32284d, transparent 63%),
+    linear-gradient(#19162b 65%, var(--bg));
+}
+.air .latest {
+  background: var(--wash);
+  padding: 7px 15px;
+  border-radius: 24px;
+}
+.air .deck .sun {
+  background: linear-gradient(155deg, #f27d9a, #fc8646 65%, #ffc574);
+}
+.air .flight circle {
+  fill: var(--orange);
+}
+[data-theme='dark'] .folio dialog::backdrop {
+  background: #170f237a;
+}

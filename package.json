@@ -10,12 +10,15 @@
     "preview": "vite preview",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
-    "format": "prettier --write \"src/**/*.{js,jsx,css}\" \"scripts/**/*.mjs\" \"vite.config.js\" \"eslint.config.js\" \"package.json\" \"index.html\""
+    "format": "prettier --write \"src/**/*.{js,jsx,css}\" \"scripts/**/*.mjs\" \"vite.config.js\" \"eslint.config.js\" \"package.json\" \"index.html\"",
+    "publish:notes": "node scripts/publisher/cli.mjs",
+    "studio": "node scripts/publisher/build.mjs"
   },
   "dependencies": {
     "highlight.js": "^11.11.1",
     "katex": "^0.18.7",
     "marked": "^15.0.0",
+    "mermaid": "^11.17.2",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
     "react-router-dom": "^6.30.0"

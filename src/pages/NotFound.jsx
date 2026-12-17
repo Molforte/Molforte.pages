@@ -14,6 +14,7 @@ export default function NotFound() {
       <Link className="notfound__back" to="/">
         回到主页
       </Link>
+      <Link className="notfound__back" style={{marginInlineStart:20}} to="/archive">搜索归档</Link>
     </div>
   )
 }
